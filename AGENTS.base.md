@@ -130,6 +130,31 @@ context-sync
 - B 历史功能增强：必须完整执行 Gate 0-8 及人工 Code Review。
 - C 高风险核心变更：在完整 Gate 基础上增加人工关键事实确认、架构 Review、业务 Review、人工 Code Review 和上线风险清单。
 
+### Gate 报告结论行（硬规定）
+
+每个 Gate 报告必须在**独立一行**写出结论枚举值：只写枚举值本身，不加前缀、不加句号、不得用 `|` 并列多个选项。
+
+| 报告 | 允许的结论值 |
+|---|---|
+| `design-review.md` | `PASS` / `PASS_WITH_NON_BLOCKING_COMMENTS` / `BLOCKED` / `FAIL` |
+| `verification-report.md` | `PASS` / `PASS_WITH_MANUAL_CHECKS` / `FAIL` / `BLOCKED` |
+| `change-review.md` | `PASS` / `PASS_WITH_NON_BLOCKING_COMMENTS` / `BLOCKED` / `FAIL` |
+| `code-review.md` | `PASS` / `PASS_WITH_NON_BLOCKING_COMMENTS` / `BLOCKED` / `FAIL` |
+| `context-sync-report.md` | `PASS` / `PASS_WITH_MANUAL_CHECKS` / `BLOCKED` / `FAIL` |
+
+- 把模板里的 `PASS | BLOCKED` 选择行原样留在报告里，视为**未填写结论**，`check-change.ps1` 判定失败。
+- `BLOCKED` / `FAIL` 会阻断进入下一 Gate。
+
+### Tasks 完成度（硬规定）
+
+`tasks.md` 使用三种标记：
+
+- `- [x]` 已完成。
+- `- [ ]` 未完成 —— 进入 change-review 前必须为零，否则 `check-change.ps1` 判定失败。
+- `- [~] 原因` 显式豁免 —— 本次不执行且已获确认（需求裁剪、移交人工验证、归档后补跑等），不阻塞 Gate，但必须在同一行写明原因。
+
+不得把未执行的任务标成 `[x]` 来让检查变绿；`openspec validate --archived` 仍会把 `[~]` 计为未完成，用于保留事实。
+
 ## 五、强制分析范围
 
 历史项目变更必须检查：

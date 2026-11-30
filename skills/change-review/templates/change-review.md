@@ -2,7 +2,8 @@
 
 ## 1. Review 结论
 
-`PASS | PASS_WITH_NON_BLOCKING_COMMENTS | BLOCKED`
+<!-- 必填：把下一行的 PENDING 替换为一个允许值（PASS / PASS_WITH_NON_BLOCKING_COMMENTS / BLOCKED / FAIL），不得用 | 并列 -->
+PENDING
 
 ## 1.1 Gate 7 判定
 

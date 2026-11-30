@@ -2,7 +2,8 @@
 
 ## 1. Verification 结论
 
-`PASS | PASS_WITH_MANUAL_CHECKS | FAIL | BLOCKED`
+<!-- 必填：把下一行的 PENDING 替换为一个允许值（PASS / PASS_WITH_MANUAL_CHECKS / FAIL / BLOCKED），不得用 | 并列 -->
+PENDING
 
 ## 1.1 Gate 6 判定
 

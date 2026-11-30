@@ -2,7 +2,8 @@
 
 ## 1. Gate 8 结论
 
-`PASS | PASS_WITH_MANUAL_CHECKS | BLOCKED`
+<!-- 必填：把下一行的 PENDING 替换为一个允许值（PASS / PASS_WITH_MANUAL_CHECKS / BLOCKED / FAIL），不得用 | 并列 -->
+PENDING
 
 ## 2. 输入来源
 

@@ -65,6 +65,21 @@
 - Proposal 忽略已知业务不变量。
 - Proposal 范围超过需求且无明确理由。
 
+## Spec 写法（硬约束）
+
+`openspec validate --all --strict` 是常设校验，写法不合规会直接失败。
+
+- Requirement 正文只写可观察行为（`系统 SHALL ...`），**单个 Requirement 正文不超过 500 字符**。
+- 以下内容不得写进 Requirement 正文，必须下沉为 `#### Scenario`：
+  - 裁决记录（日期、编号、人工决定、版本沿革）
+  - 字段落库口径、枚举码值、表名与列名
+  - SQL 条件、锁粒度、CAS 条件
+  - 已作废表述的对照说明
+- 一段 Scenario 承载一组固定口径，使用 WHEN / THEN / AND；固定口径在 Scenario 标题注明「固定，不得另行推断」。
+- 变更 spec 后执行 `openspec validate --all --strict`，全部通过才能进入 Gate 3。
+
+反例：把字段口径列表写进 Requirement 正文，正文超过 500 字符并携带 `appr_sts='0'` 这类实现细节，strict 会拒绝。
+
 ## Gate 3：Design
 
 通过条件：
@@ -95,6 +110,7 @@
 - Task 要求实现 Agent 重新猜测业务语义。
 - Task 粒度过大，无法在 Review 中判断完成情况。
 - Task 遗漏数据库、RPC、MQ、Job、回调、补偿、报表或测试中的任一已知影响。
+- Tasks 仍有 `- [ ]` 未完成项却准备进入 change-review；未执行的任务必须写成 `- [~] 原因`（需求裁剪、移交人工验证等已获确认的情形）或真正完成。
 
 ## design-review：实现前审查
 

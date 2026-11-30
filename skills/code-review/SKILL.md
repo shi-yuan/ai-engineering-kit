@@ -105,7 +105,7 @@ Gate 8 Context Sync
 - 每个问题给出修改示例或明确修改方向。
 - 结果区分"已确认事实 / 合理推断 / 待确认问题"，不得把推断写成事实。
 - 上下文无明确需求描述/验收标准时，必须暂停并追问，不得跳过需求覆盖检查。
-- 在变更流程中执行时，报告落盘 `openspec/changes/<change-id>/code-review.md`（结构参照 `templates/code-review-report.md`，DDL 审查段并入同一文件）；报告末尾给出结论：
+- 在变更流程中执行时，报告落盘 `openspec/changes/<change-id>/code-review.md`（结构参照 `templates/code-review.md`，DDL 审查段并入同一文件）；报告末尾给出结论：
 
 ```text
 PASS

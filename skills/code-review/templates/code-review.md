@@ -2,7 +2,8 @@
 
 ## 1. 评审结论
 
-`PASS | PASS_WITH_NON_BLOCKING_COMMENTS | BLOCKED`
+<!-- 必填：把下一行的 PENDING 替换为一个允许值（PASS / PASS_WITH_NON_BLOCKING_COMMENTS / BLOCKED / FAIL），不得用 | 并列 -->
+PENDING
 
 ## 2. 评审范围
 

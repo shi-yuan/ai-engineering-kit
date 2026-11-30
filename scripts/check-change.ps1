@@ -78,7 +78,90 @@ function Test-Conclusion([string]$Path, [string]$Label, [string[]]$Allowed, [str
     }
 
     if (-not $hasAllowed) {
-        Add-Warning "${Label} has no explicit allowed conclusion line: $($Allowed -join ', ')"
+        Add-Error "${Label} has no explicit allowed conclusion line (write one allowed value alone on its own line, without '|'): $($Allowed -join ', ')"
+    }
+}
+
+function Test-TasksCompletion([string]$Path, [string]$Label) {
+    if (-not (Test-Path -LiteralPath $Path)) { return }
+
+    $lines = Get-Content -LiteralPath $Path -Encoding UTF8
+    $unchecked = New-Object System.Collections.Generic.List[string]
+    $total = 0
+
+    foreach ($line in $lines) {
+        if ($line -match '^\s*[-*]\s*\[(.)\]\s*(.*)$') {
+            $total++
+            $mark = $Matches[1]
+            $text = $Matches[2].Trim()
+            if ($mark -eq '~') { continue }
+            if ($mark -ne 'x' -and $mark -ne 'X') { $unchecked.Add($text) | Out-Null }
+        }
+    }
+
+    if ($total -eq 0) {
+        Add-Warning "${Label} has no checkbox task items"
+        return
+    }
+
+    if ($unchecked.Count -gt 0) {
+        $preview = ($unchecked | Select-Object -First 5) -join '; '
+        Add-Error "${Label} has $($unchecked.Count)/$total unfinished task(s) (use '- [~] reason' to exempt): $preview"
+    }
+}
+
+function Invoke-OpenSpecValidate([string]$Root, [string]$Label) {
+    $validateArgs = @('validate', '--all', '--strict')
+    $output = $null
+    $exitCode = 0
+    $validated = $false
+
+    Push-Location $Root
+    try {
+        $cmd = Get-Command openspec -ErrorAction SilentlyContinue
+        if ($cmd) {
+            try {
+                $output = & $cmd.Source @validateArgs 2>&1
+                $exitCode = $LASTEXITCODE
+                $validated = $true
+            } catch {
+                $validated = $false
+            }
+        }
+
+        if (-not $validated) {
+            $nodeCmd = Get-Command node -ErrorAction SilentlyContinue
+            $npmCmd = Get-Command npm -ErrorAction SilentlyContinue
+            $npmRoot = $null
+            if ($npmCmd) {
+                try { $npmRoot = (& $npmCmd.Source root -g 2>$null | Select-Object -First 1) } catch { $npmRoot = $null }
+            }
+            if (-not $npmRoot -and $nodeCmd) {
+                $npmRoot = Join-Path (Split-Path $nodeCmd.Source -Parent) 'node_modules'
+            }
+            if ($npmRoot) {
+                $cli = Join-Path $npmRoot '@fission-ai/openspec/bin/openspec.js'
+                if (Test-Path -LiteralPath $cli) {
+                    $output = & node $cli @validateArgs 2>&1
+                    $exitCode = $LASTEXITCODE
+                    $validated = $true
+                }
+            }
+        }
+    } finally {
+        Pop-Location
+    }
+
+    if (-not $validated) {
+        Add-Warning "${Label}: openspec CLI unavailable, spec validation skipped (run 'openspec validate --all --strict' manually)"
+        return
+    }
+
+    if ($exitCode -ne 0) {
+        Add-Error "${Label}: openspec validate --all --strict reported failures (see output above)"
+        foreach ($line in @($output)) {
+            if ("$line".Trim()) { Write-Host "$line" -ForegroundColor DarkYellow }
+        }
     }
 }
 
@@ -124,6 +207,7 @@ if ($NextGate -in @('apply', 'verification', 'change-review', 'code-review', 'co
 if ($NextGate -in @('change-review', 'code-review', 'context-sync', 'archive')) {
     Test-File $verification "verification-report.md" | Out-Null
     Test-Conclusion $verification "verification" @('PASS', 'PASS_WITH_MANUAL_CHECKS') @('FAIL', 'BLOCKED')
+    Test-TasksCompletion $tasks "tasks.md"
 }
 
 if ($NextGate -in @('context-sync', 'archive')) {
@@ -137,6 +221,8 @@ if ($NextGate -in @('context-sync', 'archive')) {
 if ($NextGate -eq 'archive') {
     Test-File $contextSync "context-sync-report.md" | Out-Null
     Test-Conclusion $contextSync "context-sync" @('PASS', 'PASS_WITH_MANUAL_CHECKS') @('BLOCKED', 'FAIL')
+    $specProjectRoot = Split-Path $OpenSpecRoot -Parent
+    Invoke-OpenSpecValidate $specProjectRoot "archive"
 }
 
 Write-Host "Change gate check: $ChangeId -> $NextGate"
