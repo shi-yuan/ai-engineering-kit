@@ -57,6 +57,18 @@ function Backup-DirectoryIfExists([string]$SourcePath, [string]$BackupRoot, [str
     return $backupPath
 }
 
+function Get-DirectoryFingerprint([string]$Path) {
+    if (-not (Test-Path $Path)) {
+        return "<missing>"
+    }
+
+    $root = (Resolve-Path $Path).Path.TrimEnd('\', '/')
+    $entries = Get-ChildItem $Path -Recurse -File |
+        Sort-Object FullName |
+        ForEach-Object { "$($_.FullName.Substring($root.Length))|$($_.Length)|$((Get-FileHash $_.FullName -Algorithm MD5).Hash)" }
+    return ($entries -join "`n")
+}
+
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $KitRoot = (Resolve-Path (Join-Path $ScriptDir "..")).Path
 $ProjectRoot = (Resolve-Path $ProjectRoot).Path
@@ -148,12 +160,18 @@ if (-not (Test-Path $customSkillsTarget)) {
 
 $skillsTarget = Join-Path $OpenSpecRoot "agent/skills"
 $skillsBackupRoot = Join-Path $OpenSpecRoot "agent/skills.backup"
-Backup-DirectoryIfExists $skillsTarget $skillsBackupRoot "existing public skills before refresh" | Out-Null
-if (Test-Path $skillsTarget) {
-    Remove-Item $skillsTarget -Recurse -Force
+$kitSkills = Join-Path $KitRoot "skills"
+# 内容未变时跳过备份与重建，避免每次运行都堆积一份相同的 skills.backup
+if ((Get-DirectoryFingerprint $skillsTarget) -ne (Get-DirectoryFingerprint $kitSkills)) {
+    Backup-DirectoryIfExists $skillsTarget $skillsBackupRoot "existing public skills before refresh" | Out-Null
+    if (Test-Path $skillsTarget) {
+        Remove-Item $skillsTarget -Recurse -Force
+    }
+    New-Item -ItemType Directory -Path $skillsTarget -Force | Out-Null
+    Copy-Item (Join-Path $kitSkills "*") $skillsTarget -Recurse -Force
+} else {
+    Write-Host "Public skills unchanged, skip backup and refresh"
 }
-New-Item -ItemType Directory -Path $skillsTarget -Force | Out-Null
-Copy-Item (Join-Path $KitRoot "skills/*") $skillsTarget -Recurse -Force
 
 $envContent = @(
     "# Agent Environment",

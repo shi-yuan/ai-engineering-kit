@@ -74,13 +74,13 @@ Gate 解决的是历史项目里的典型返工来源：
 
 ## 生产化辅助检查
 
-在人工 Gate 基础上，建议使用以下脚本作为最低机器检查：
+人工 Review 不能省，机器校验是 Gate 的准入条件。**每个 Gate 迁移前必须执行**，退出码非 0 不得进入下一 Gate：
 
 ```powershell
-scripts/lint-kit.ps1
-scripts/check-change.ps1 -ChangeId <change-id> -NextGate apply
-scripts/check-change.ps1 -ChangeId <change-id> -NextGate code-review
+scripts/check-change.ps1 -ChangeId <change-id> -NextGate <propose|design|apply|verification|change-review|code-review|context-sync|archive>
 scripts/change-diff-summary.ps1 -ChangeId <change-id> -ProjectRoot <workspace-root>
 ```
 
-这些脚本不替代人工 Review，但用于提前拦截缺失 artifact、版本漂移、manifest 失效、明显超范围修改和遗漏声明。
+`check-change.ps1` 覆盖 artifact 齐全、Gate 报告结论行、tasks 完成度与 spec delta 合规（`design` / `apply` / `archive` 时执行 `openspec validate --all --strict`）。脚本不替代人工 Review，用于提前拦截缺失 artifact、明显超范围修改和遗漏声明；报 FAILED 时必须修复到 PASS，或由人工书面记录豁免（原因、风险、Owner）。
+
+`lint-kit.ps1` 面向 Kit 维护者（版本一致性、manifest、模板完整性），不属于项目 Gate 校验。

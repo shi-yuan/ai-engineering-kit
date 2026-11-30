@@ -233,7 +233,7 @@ openspec/project-context/data-model.md
 openspec/agent/project-rules.md
 openspec/agent/profiles/（5 个 Agent Profile）
 openspec/agent/custom-skills/manifest.yaml
-openspec/agent/skills/（Kit 公共 Skill 快照，刷新前备份到 agent/skills.backup/）
+openspec/agent/skills/（Kit 公共 Skill 快照，内容变化时刷新前备份到 agent/skills.backup/）
 ```
 
 `AGENTS.md` 不在此列：它每次执行都会被 `AGENTS.base.md` + `agent/project-rules.md` 重建，

@@ -23,7 +23,7 @@
 
 ## 2. 安全接入与 Skill 分层
 
-`setup-agent` 刷新公共 Skill 前会备份：
+`setup-agent` 刷新公共 Skill 前，若内容与 Kit 源不一致则先备份（内容相同则跳过备份与重建，避免堆积重复副本）：
 
 ```text
 openspec/agent/skills.backup/<timestamp>/
@@ -34,7 +34,7 @@ Skill 分层：
 | 位置 | 用途 | 是否会被 setup-agent 覆盖 |
 |---|---|---|
 | `openspec/agent/custom-skills/` | 项目自定义 Skill | 否 |
-| `openspec/agent/skills/` | Kit 公共 Skill 快照 | 是，刷新前备份 |
+| `openspec/agent/skills/` | Kit 公共 Skill 快照 | 是，内容变化时刷新前备份 |
 | `AI_ENGINEERING_KIT_HOME/skills/` | Kit 源 Skill | 否 |
 
 ### 项目自定义 Skill 设计建议（来自 TA 项目实践）

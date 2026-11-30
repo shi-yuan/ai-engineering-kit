@@ -109,16 +109,28 @@ for adapter in CLAUDE.md CODEBUDDY.md CODEX.md; do
 done
 
 mkdir -p "$OPEN_SPEC_ROOT/agent/custom-skills"
-if [ -d "$OPEN_SPEC_ROOT/agent/skills" ]; then
-  BACKUP_ROOT="$OPEN_SPEC_ROOT/agent/skills.backup"
-  BACKUP_PATH="$BACKUP_ROOT/$(date +%Y%m%d-%H%M%S)"
-  mkdir -p "$BACKUP_ROOT"
-  cp -R "$OPEN_SPEC_ROOT/agent/skills" "$BACKUP_PATH"
-  echo "Backup existing public skills before refresh: $BACKUP_PATH"
+SKILLS_TARGET="$OPEN_SPEC_ROOT/agent/skills"
+KIT_SKILLS="$KIT_ROOT/skills"
+# 内容未变时跳过备份与重建，避免每次运行都堆积一份相同的 skills.backup；
+# 无 diff 命令时退化为总是备份。
+SKILLS_STALE=1
+if [ -d "$SKILLS_TARGET" ] && command -v diff >/dev/null 2>&1 && diff -rq "$KIT_SKILLS" "$SKILLS_TARGET" >/dev/null 2>&1; then
+  SKILLS_STALE=0
 fi
-rm -rf "$OPEN_SPEC_ROOT/agent/skills"
-mkdir -p "$OPEN_SPEC_ROOT/agent/skills"
-cp -R "$KIT_ROOT/skills/." "$OPEN_SPEC_ROOT/agent/skills/"
+if [ "$SKILLS_STALE" -eq 1 ]; then
+  if [ -d "$SKILLS_TARGET" ]; then
+    BACKUP_ROOT="$OPEN_SPEC_ROOT/agent/skills.backup"
+    BACKUP_PATH="$BACKUP_ROOT/$(date +%Y%m%d-%H%M%S)"
+    mkdir -p "$BACKUP_ROOT"
+    cp -R "$SKILLS_TARGET" "$BACKUP_PATH"
+    echo "Backup existing public skills before refresh: $BACKUP_PATH"
+  fi
+  rm -rf "$SKILLS_TARGET"
+  mkdir -p "$SKILLS_TARGET"
+  cp -R "$KIT_ROOT/skills/." "$SKILLS_TARGET/"
+else
+  echo "Public skills unchanged, skip backup and refresh"
+fi
 
 cat > "$PROJECT_ROOT/.agent-env.md" <<EOF
 # Agent Environment
