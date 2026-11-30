@@ -115,9 +115,21 @@ function Invoke-OpenSpecValidate([string]$Root, [string]$Label) {
     $output = $null
     $exitCode = 0
     $validated = $false
+    $prevEap = $ErrorActionPreference
+    $prevConsoleEncoding = $null
 
     Push-Location $Root
     try {
+        # stderr 携带校验失败明细，不能让 NativeCommandError 中断采集
+        $ErrorActionPreference = 'Continue'
+        # node 输出 UTF-8，默认 OEM 代码页会让中文需求名变成乱码
+        try {
+            $prevConsoleEncoding = [Console]::OutputEncoding
+            [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+        } catch {
+            $prevConsoleEncoding = $null
+        }
+
         $cmd = Get-Command openspec -ErrorAction SilentlyContinue
         if ($cmd) {
             try {
@@ -142,14 +154,22 @@ function Invoke-OpenSpecValidate([string]$Root, [string]$Label) {
             if ($npmRoot) {
                 $cli = Join-Path $npmRoot '@fission-ai/openspec/bin/openspec.js'
                 if (Test-Path -LiteralPath $cli) {
-                    $output = & node $cli @validateArgs 2>&1
-                    $exitCode = $LASTEXITCODE
-                    $validated = $true
+                    try {
+                        $output = & node $cli @validateArgs 2>&1
+                        $exitCode = $LASTEXITCODE
+                        $validated = $true
+                    } catch {
+                        $validated = $false
+                    }
                 }
             }
         }
     } finally {
+        if ($null -ne $prevConsoleEncoding) {
+            try { [Console]::OutputEncoding = $prevConsoleEncoding } catch { }
+        }
         Pop-Location
+        $ErrorActionPreference = $prevEap
     }
 
     if (-not $validated) {
@@ -158,7 +178,7 @@ function Invoke-OpenSpecValidate([string]$Root, [string]$Label) {
     }
 
     if ($exitCode -ne 0) {
-        Add-Error "${Label}: openspec validate --all --strict reported failures (see output above)"
+        Add-Error "${Label}: openspec validate --all --strict reported failures"
         foreach ($line in @($output)) {
             if ("$line".Trim()) { Write-Host "$line" -ForegroundColor DarkYellow }
         }
@@ -218,11 +238,14 @@ if ($NextGate -in @('context-sync', 'archive')) {
     Test-Conclusion $codeReview "code-review" @('PASS', 'PASS_WITH_NON_BLOCKING_COMMENTS') @('BLOCKED', 'FAIL')
 }
 
+if ($NextGate -in @('design', 'apply', 'archive')) {
+    $specProjectRoot = Split-Path $OpenSpecRoot -Parent
+    Invoke-OpenSpecValidate $specProjectRoot "spec"
+}
+
 if ($NextGate -eq 'archive') {
     Test-File $contextSync "context-sync-report.md" | Out-Null
     Test-Conclusion $contextSync "context-sync" @('PASS', 'PASS_WITH_MANUAL_CHECKS') @('BLOCKED', 'FAIL')
-    $specProjectRoot = Split-Path $OpenSpecRoot -Parent
-    Invoke-OpenSpecValidate $specProjectRoot "archive"
 }
 
 Write-Host "Change gate check: $ChangeId -> $NextGate"

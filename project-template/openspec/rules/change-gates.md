@@ -58,6 +58,7 @@
 - Proposal 明确非目标。
 - Proposal 明确涉及模块、仓库、数据库、接口、RPC、MQ、Job、事务、幂等、兼容性和风险。
 - Proposal 未把推断写成已确认事实。
+- `openspec validate --all --strict` 无失败项（本变更 spec delta 必须合规）。
 
 禁止通过：
 
@@ -89,6 +90,7 @@
 - Design 写清 API/RPC/MQ/DB 兼容策略。
 - Design 写清对管理端、报表、对账、Job、回调、补偿或下游系统的影响。
 - 依赖运行态配置、外部系统能力或生产数据分布时，已标注证据或待确认项。
+- Design 阶段调整过 spec delta 时，复跑 `openspec validate --all --strict` 无失败项。
 
 禁止通过：
 
