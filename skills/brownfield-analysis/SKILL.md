@@ -41,20 +41,35 @@ Gate 1 Brownfield Analysis
 
 ## 三、输入
 
-执行前读取：
+执行前按 `openspec/rules/context-health.md` 的 L0-L4 分层读取，不全量加载：
+
+L0 必读：
 
 1. `AGENTS.md`
 2. `.agent-env.md`
 3. `openspec/config.yaml`
 4. `openspec/agent/project-rules.md`
-5. `openspec/rules/change-gates.md`
-6. 相关 `openspec/rules/*.md`
-7. `openspec/project-context/impact-analysis-guide.md`
-8. `openspec/project-context/change-analysis-template.md`
-9. 相关 `openspec/project-context/*.md`
-10. 原始需求
-11. 当前 Change
-12. Workspace 业务代码
+5. `openspec/rules/change-gates.md`、`openspec/rules/context-health.md`
+
+L1 当前变更事实：
+
+6. 当前 Change（`openspec/changes/<change-id>/` 下已有 artifacts）
+
+L2 按需加载（Gate 1 必用项 + 命中项）：
+
+7. `openspec/project-context/impact-analysis-guide.md`（必用）
+8. `openspec/project-context/module-map.md`（必用，定位模块与规则入口）
+9. 原始需求（`openspec/requirements/` 对应子目录，只读文本类文件）
+10. `openspec/project-context/` 下与本次变更命中的登记条目（如 data-model、data-state-registry、business、integration），未命中项记录不适用理由
+11. `openspec/project-context/change-analysis-template.md`（复制为 00-change-analysis.md，不通读）
+
+L3 Path-specific 规则：
+
+12. 按 `openspec/rules/change-gates.md`「规则索引」判定命中的 rules 文件，逐份读全文；`testing.md` 每次必读；未命中项不读全文，但全部文件名都要在 `00-change-analysis.md`「已读上下文」登记（已读 / 不适用 + 理由）
+
+L4 按需定向检索：
+
+13. Workspace 业务代码（按影响面定向，不全仓扫描）
 
 ## 四、执行步骤
 

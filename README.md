@@ -321,7 +321,7 @@ scripts/change-diff-summary.ps1 -ChangeId <change-id> -ProjectRoot <workspace-ro
 ```
 
 - `lint-kit.ps1`：校验 Kit 版本一致性、manifest entry、必需模板和遗留版本号。
-- `check-change.ps1`：Gate 迁移的机器校验，覆盖 artifact 齐全、报告结论行、tasks 完成度与 spec delta 合规（`design` / `apply` / `archive` 时执行 `openspec validate --all --strict`）；每个 Gate 迁移前执行，退出码非 0 不得进入下一 Gate。
+- `check-change.ps1`：Gate 迁移的机器校验，覆盖 artifact 齐全、报告结论行、tasks 完成度、rules 逐份登记（全部文件名出现且逐行填写“已读”或“不适用 + 理由”）与 spec delta 合规（`design` / `apply` / `archive` 时执行 `openspec validate --all --strict`）；每个 Gate 迁移前执行，退出码非 0 不得进入下一 Gate。
 - `change-diff-summary.ps1`：生成多仓 Diff Summary，对照 design/tasks 识别潜在超范围修改和遗漏声明；
   实现已提交时必须带 `-BaseRef <branch|commit>`，否则 committed 变更不会被采集。
 

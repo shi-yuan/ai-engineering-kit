@@ -103,7 +103,7 @@ Agent 统一入口和全局执行规则。
 - 金额规则
 - 项目模块关系
 
-### rules/*.md
+### rules/
 
 专项规则。
 
@@ -129,7 +129,7 @@ xyy-pop/
     └── changes/
 ```
 
-### project-context/*.md
+### project-context/
 
 长期系统事实。
 
@@ -163,7 +163,7 @@ xyy-pop/
 
 OpenSpec config 应声明：
 
-- 必须读取 project-context
+- 按 L0-L4 分层声明必须读取与按需加载的字段（L0 每次必读；L2/L3 命中才读并登记）
 - 必须基于真实代码分析
 - 不得猜测
 - Proposal 必须覆盖影响范围

@@ -110,6 +110,48 @@ function Test-TasksCompletion([string]$Path, [string]$Label) {
     }
 }
 
+function Test-RulesReadLog([string]$AnalysisPath, [string]$RulesRoot) {
+    if (-not (Test-Path -LiteralPath $AnalysisPath)) { return }
+
+    $content = Get-Content -LiteralPath $AnalysisPath -Encoding UTF8 -Raw
+    if ($content -match 'rules[/\\]\*\.md') {
+        Add-Error "00-change-analysis.md still contains the rules wildcard; list every rule file name individually in 已读上下文"
+        return
+    }
+
+    if (-not (Test-Path -LiteralPath $RulesRoot)) {
+        Add-Warning "rules directory not found: $RulesRoot"
+        return
+    }
+
+    $expected = @(Get-ChildItem -LiteralPath $RulesRoot -Filter '*.md' -File | Sort-Object Name)
+    if ($expected.Count -eq 0) { return }
+
+    # 只认 "- 文件" 形式的列表行，避免正文引用被误判为已登记
+    $lines = @(Get-Content -LiteralPath $AnalysisPath -Encoding UTF8)
+    $missing = New-Object System.Collections.Generic.List[string]
+    $blank = New-Object System.Collections.Generic.List[string]
+    foreach ($file in $expected) {
+        $name = [regex]::Escape($file.Name)
+        $listed = @($lines | Where-Object { $_ -match ('^\s*-\s.*' + $name) })
+        if ($listed.Count -eq 0) {
+            $missing.Add($file.Name) | Out-Null
+            continue
+        }
+        # 任一行在文件名冒号后写了状态即算已登记，空冒号视为未填
+        if (@($listed | Where-Object { $_ -match '[:：]\s*\S' }).Count -eq 0) {
+            $blank.Add($file.Name) | Out-Null
+        }
+    }
+
+    if ($missing.Count -gt 0) {
+        Add-Error "00-change-analysis.md missing $($missing.Count)/$($expected.Count) rule file name(s) in 已读上下文: $($missing -join ', ')"
+    }
+    if ($blank.Count -gt 0) {
+        Add-Error "00-change-analysis.md rule line(s) without status, write 已读 or 不适用 + reason after the colon: $($blank -join ', ')"
+    }
+}
+
 function Invoke-OpenSpecValidate([string]$Root, [string]$Label) {
     $validateArgs = @('validate', '--all', '--strict')
     $output = $null
@@ -210,6 +252,7 @@ $specsDir = Join-Path $changeRoot "specs"
 if ($NextGate -in @('propose', 'design', 'apply', 'verification', 'change-review', 'code-review', 'context-sync', 'archive')) {
     Test-File $analysis "00-change-analysis.md" | Out-Null
     Test-Contains $analysis @("已确认事实", "合理推断", "待确认问题", "Gate") "00-change-analysis.md"
+    Test-RulesReadLog $analysis (Join-Path $OpenSpecRoot "rules")
 }
 
 if ($NextGate -in @('design', 'apply', 'verification', 'change-review', 'code-review', 'context-sync', 'archive')) {

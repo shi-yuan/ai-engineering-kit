@@ -22,7 +22,7 @@
 $AI_ENGINEERING_KIT_HOME/scripts/check-change.ps1 -ChangeId <change-id> -NextGate <propose|design|apply|verification|change-review|code-review|context-sync|archive>
 ```
 
-脚本覆盖：artifact 齐全、Gate 报告结论行、tasks 完成度、spec delta 合规（`design` / `apply` / `archive` 三个时点执行 `openspec validate --all --strict`）。
+脚本覆盖：artifact 齐全、Gate 报告结论行、tasks 完成度、rules 逐份已读登记、spec delta 合规（`design` / `apply` / `archive` 三个时点执行 `openspec validate --all --strict`）。
 
 禁止通过：
 
@@ -31,14 +31,17 @@ $AI_ENGINEERING_KIT_HOME/scripts/check-change.ps1 -ChangeId <change-id> -NextGat
 
 ## Gate 0：上下文加载
 
+按 `rules/context-health.md` 的 L0-L4 分层加载，禁止一次性全量读取全部规则与上下文。
+
 通过条件：
 
 - 已读取项目聚合目录 `AGENTS.md`。
 - 已读取 `.agent-env.md` 并确认 `AI_ENGINEERING_KIT_HOME`、`WORKSPACE_ROOT`、`OPEN_SPEC_ROOT`、`AGENT_SKILLS_ROOT`。
 - 已读取 `OPEN_SPEC_ROOT/config.yaml`。
 - 已读取 `OPEN_SPEC_ROOT/agent/project-rules.md`。
-- 已读取相关 `OPEN_SPEC_ROOT/rules/*.md`。
-- 已读取相关 `OPEN_SPEC_ROOT/project-context/*.md`。
+- 已读取 L0 规则 `rules/change-gates.md` 与 `rules/context-health.md`，并按下方「规则索引」判定其余规则的命中情况。
+- 已在 `00-change-analysis.md`「已读上下文」登记 `rules/` 下全部文件名：命中的逐份读全文并标“已读”，未命中的标“不适用 + 理由”；不得只写通配符，不得静默跳过。
+- 已按命中结果读取 `project-context/` 中 config.yaml 登记的对应条目，以及 `agent/project-rules.md` §0 补充的入口；未读条目同样登记不适用理由，不得用通配符代替。
 - 已确认代码搜索和影响分析边界是 `WORKSPACE_ROOT`，不是单个模块或单个 OpenSpec 仓库。
 
 禁止通过：
@@ -46,6 +49,28 @@ $AI_ENGINEERING_KIT_HOME/scripts/check-change.ps1 -ChangeId <change-id> -NextGat
 - 未确认 Workspace 边界。
 - 只分析 OpenSpec 仓库，不分析业务代码。
 - 忽略 project-context 中已沉淀的不变量、集成清单或历史约束。
+
+### 规则索引（L0 必读，判定命中后按需读全文）
+
+| 规则文件 | 命中条件 |
+|---|---|
+| `change-gates.md` | 所有非全新功能变更（L0 必读，无需判定） |
+| `context-health.md` | 所有变更（L0 必读，无需判定） |
+| `testing.md` | 所有变更（L1 必读，Verification 前的测试要求） |
+| `api-compatibility.md` | 修改 HTTP API、RPC API、SDK、DTO、VO、枚举、错误码、回调或导出协议 |
+| `code-structure.md` | 新增或修改 Service/ServiceImpl、校验器、DTO 转换，或涉及分布式锁等基础设施选型 |
+| `database.md` | 修改表结构、Mapper、Repository、SQL、Model、映射、数据迁移、报表或导出查询 |
+| `feign-rpc.md` | 涉及 OpenFeign 调用、FallbackFactory 或跨服务接口契约 |
+| `mq.md` | 涉及 RabbitMQ 生产/消费、消息契约、重试或死信 |
+| `job.md` | 修改定时、补偿、对账、修复脚本、批处理或延迟任务 |
+| `logging-observability.md` | 修改核心业务链路、外部调用、状态变化、异步消费、Job、补偿或人工操作入口 |
+| `money.md` | 涉及金额、余额、额度、库存、积分、计费、授信、清结算、手续费、分润、税费、退款、冲正、冻结或解冻 |
+| `redis-cache.md` | 修改 Redis Key、缓存、分布式锁、幂等 Key、限流、短期状态或分布式计数 |
+| `security-permission.md` | 修改登录态、鉴权、角色、权限、租户、组织、商户、数据范围、后台操作、导出或脱敏 |
+| `transaction-consistency.md` | 涉及状态变化、核心数值变化、跨库、RPC、MQ、Job、缓存、外部系统调用、补偿或最终一致性 |
+| `dubbo.md` | 本项目不使用 Dubbo，仅登记“不适用”，不读全文 |
+
+> 本表是 `rules/` 全部文件的完整枚举，与各文件「适用范围」章节保持一致；新增或删除规则文件时必须同步本表，`check-change.ps1` 会枚举真实文件名核对。
 
 ## Gate 1：Brownfield Analysis
 

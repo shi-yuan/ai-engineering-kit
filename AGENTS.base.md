@@ -54,7 +54,9 @@ OpenSpec 可以是独立 Git 仓库。
 
 ## 三、上下文加载顺序
 
-执行任务前按以下顺序加载上下文：
+按 `OPEN_SPEC_ROOT/rules/context-health.md` 的 L0-L4 分层加载，禁止一次性全量读取：
+
+L0 每次必读：
 
 1. 项目 `AGENTS.md`
 2. `.agent-env.md`
@@ -62,16 +64,29 @@ OpenSpec 可以是独立 Git 仓库。
 4. `OPEN_SPEC_ROOT/agent/project-rules.md`
 5. `OPEN_SPEC_ROOT/rules/change-gates.md`
 6. `OPEN_SPEC_ROOT/rules/context-health.md`
-7. 与本次变更相关的 `OPEN_SPEC_ROOT/rules/*.md`
-8. 与本次变更相关的 `OPEN_SPEC_ROOT/project-context/*.md`
-9. 当前 `OPEN_SPEC_ROOT/changes/<change-id>/`
-10. Workspace 中相关业务代码
+
+L1 当前变更事实：
+
+7. 当前 `OPEN_SPEC_ROOT/changes/<change-id>/`
+
+L2 按需加载（命中才读，读完登记已读项与未读理由）：
+
+8. `OPEN_SPEC_ROOT/project-context/module-map.md` 与 `impact-analysis-guide.md`（Gate 1 必用）
+9. `OPEN_SPEC_ROOT/project-context/` 下与本次变更命中的登记条目（data-model、data-state-registry、business、integration 等）
+
+L3 Path-specific 规则：
+
+10. 按 `OPEN_SPEC_ROOT/rules/change-gates.md` 的「规则索引」判定命中的规则逐份读全文（`testing.md` 每次必读）；未命中项不读全文，但全部文件名都要在 `00-change-analysis.md`「已读上下文」登记（已读 / 不适用 + 理由）
+
+L4 按需定向检索，默认不加载：
+
+11. Workspace 中相关业务代码（按影响面定向，不全仓扫描）
 
 上下文健康要求：
 
 - 默认只加载与本次需求、变更文件、接口、表、Topic、Job 或模块相关的长期上下文。
 - 不得把全部 `project-context` 无差别复制进 prompt。
-- Path-specific 规则优先由 `module-map.md`、业务不变量和集成 registry 指向。
+- Path-specific 规则只由 `change-gates.md`「规则索引」判定，不靠目录通配符或目录名猜相关性。
 - 规则冲突时必须记录冲突来源、适用范围和人工确认需求。
 
 如果文档描述与真实代码存在冲突：

@@ -41,7 +41,7 @@ Review 必须基于真实 Diff、代码、配置和验证结果，不得把实�
 - 所有相关仓库实际 Diff
 - `openspec/changes/<change-id>/diff-summary.md`（优先由 `scripts/change-diff-summary.ps1` 生成）
 - `openspec/rules/change-gates.md`
-- 相关 `openspec/project-context/*.md`
+- `openspec/project-context/` 下 config.yaml 登记的条目（逐份读取）
 
 ## 三、审查范围
 

@@ -2,6 +2,8 @@
 
 ## 使用规则
 
+> 本项目若已有 `openspec/project-context/change-analysis-template.md`，以项目模板为准；本文件仅作为项目未登记模板时的兜底，两者内容需保持一致。
+
 历史功能修改必须先完成本模板，再进入 Proposal、Design 或 Apply。本文档是模板，不记录单次需求结论；每个变更应复制到 `openspec/changes/<change-id>/00-change-analysis.md` 后填写。
 
 分析必须区分：
@@ -49,12 +51,42 @@
 
 ## 已读上下文
 
+> 按 `rules/context-health.md` 的 L0-L4 分层登记。每行冒号后必填：已读的写“已读”，未读的写“不适用 + 理由”，不得留空、不得删行。
+
+L0（每次必读）：
+
 - AGENTS.md：
 - .agent-env.md：
 - openspec/config.yaml：
 - openspec/agent/project-rules.md：
-- openspec/rules/*.md：
-- openspec/project-context/*.md：
+- openspec/rules/change-gates.md：
+- openspec/rules/context-health.md：
+
+L3（`rules/` 内全部规则，按 `change-gates.md`「规则索引」判定命中）：
+
+- openspec/rules/api-compatibility.md：
+- openspec/rules/change-gates.md：
+- openspec/rules/code-structure.md：
+- openspec/rules/context-health.md：
+- openspec/rules/database.md：
+- openspec/rules/dubbo.md：
+- openspec/rules/feign-rpc.md：
+- openspec/rules/job.md：
+- openspec/rules/logging-observability.md：
+- openspec/rules/money.md：
+- openspec/rules/mq.md：
+- openspec/rules/redis-cache.md：
+- openspec/rules/security-permission.md：
+- openspec/rules/testing.md：
+- openspec/rules/transaction-consistency.md：
+
+L2（`project-context/` 中 config.yaml 登记的命中条目）：
+
+- 已读：
+- 未读（不适用 + 理由）：
+
+L4（按需定向检索）：
+
 - 既有关联 change：
 - 业务代码搜索范围：
 

@@ -10,16 +10,13 @@
 
 ## Gate 0：Context Loading
 
-执行任何阶段前必须读取：
+执行任何阶段前按 `OPEN_SPEC_ROOT/rules/context-health.md` 的 L0-L4 分层读取，不全量加载：
 
-- `AGENTS.md`
-- `.agent-env.md`
-- `OPEN_SPEC_ROOT/config.yaml`
-- `OPEN_SPEC_ROOT/agent/project-rules.md`
-- 相关 `OPEN_SPEC_ROOT/rules/*.md`
-- 相关 `OPEN_SPEC_ROOT/project-context/*.md`
-- 当前 change artifacts
-- Workspace 中相关业务代码
+- L0 必读：`AGENTS.md`、`.agent-env.md`、`OPEN_SPEC_ROOT/config.yaml`、`OPEN_SPEC_ROOT/agent/project-rules.md`、`OPEN_SPEC_ROOT/rules/change-gates.md`、`OPEN_SPEC_ROOT/rules/context-health.md`
+- L1 当前变更：当前 change artifacts
+- L2 按需：`project-context/` 下命中的登记条目（`module-map.md` 与 `impact-analysis-guide.md` 为 Gate 1 必用）
+- L3 Path-specific：按 `change-gates.md`「规则索引」判定命中的 rules 文件逐份读全文（`testing.md` 每次必读），未命中项登记“不适用 + 理由”
+- L4 定向检索：Workspace 中相关业务代码
 
 通过条件：
 

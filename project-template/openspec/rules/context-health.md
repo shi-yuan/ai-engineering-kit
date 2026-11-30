@@ -8,14 +8,16 @@
 
 | 层级 | 内容 | 加载策略 |
 |---|---|---|
-| L0 全局执行规则 | `AGENTS.md`、`.agent-env.md`、`openspec/config.yaml`、`openspec/rules/change-gates.md` | 每次任务必须加载 |
+| L0 全局执行规则 | `AGENTS.md`、`.agent-env.md`、`openspec/config.yaml`、`openspec/agent/project-rules.md`、`openspec/rules/change-gates.md`、`openspec/rules/context-health.md` | 每次任务必须加载 |
 | L1 当前变更事实 | 当前 `openspec/changes/<change-id>/` 下 artifacts | 当前 change 必须加载 |
 | L2 相关长期上下文 | 与本次需求相关的 `project-context`、业务不变量、集成注册表 | 按需加载，必须记录已读范围 |
-| L3 Path-specific 规则 | 与被修改目录、模块、接口、表、Topic、Job 相关的规则 | 仅修改对应范围时加载 |
+| L3 Path-specific 规则 | `rules/` 下由 `change-gates.md`「规则索引」判定命中的规则（`testing.md` 每次必读） | 命中的读全文，未命中的登记不适用理由 |
 | L4 历史参考 | 已归档 change、历史分析、非本次相关文档 | 默认不加载，必要时摘要化引用 |
 
 ## 必须遵守
 
+- `rules/` 新增或删除文件时，必须同步 `rules/change-gates.md` 的「规则索引」表，保持一一对应。
+- 分层加载不等于可以跳过登记：`rules/` 下全部文件名必须在 `00-change-analysis.md`「已读上下文」出现，命中的标“已读”，未命中的标“不适用 + 理由”。
 - 新增长期上下文前，优先更新已有 registry 或规则文件。
 - 每条长期事实必须带证据链接，例如代码路径、配置路径、DDL、SQL、接口文档、测试证据或人工确认记录。
 - 同一事实不得在多个文件重复维护；如需引用，使用链接或 ID。

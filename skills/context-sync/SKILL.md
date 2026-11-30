@@ -26,8 +26,8 @@ Gate 8 Context Sync
 - `openspec/config.yaml`
 - `openspec/agent/project-rules.md`
 - `openspec/rules/change-gates.md`
-- 相关 `openspec/rules/*.md`
-- 相关 `openspec/project-context/*.md`
+- `openspec/rules/` 中由 `change-gates.md`「规则索引」命中的规则（核对 `00-change-analysis.md` 的已读登记，补齐被改模块对应的规则）
+- `openspec/project-context/` 中与本次变更相关的登记条目（只更新受影响条目，不全量重写）
 - `openspec/changes/<change-id>/00-change-analysis.md`
 - proposal
 - specs

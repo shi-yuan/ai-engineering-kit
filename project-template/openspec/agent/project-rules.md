@@ -7,21 +7,16 @@
 
 ## 0. 通用治理入口
 
-当前项目接入 ai-engineering-kit 后，历史功能变更默认遵守：
+当前项目接入 ai-engineering-kit 后，Gate 0 的必读顺序与清单以 `openspec/config.yaml` 的 `context` 段为准，本文件不重复维护同一份清单，避免两份入口互相漂移。
 
-- `openspec/rules/change-gates.md`
-- `openspec/rules/context-health.md`
-- `openspec/project-context/impact-analysis-guide.md`
-- `openspec/project-context/change-analysis-template.md`
-- `openspec/project-context/agent-handoff.md`
-- `openspec/project-context/module-map.md`
-- `openspec/project-context/data-state-registry.md`
-- `openspec/project-context/business/business-invariants.md`
-- `openspec/project-context/integration/rpc-registry.md`
-- `openspec/project-context/integration/mq-registry.md`
-- `openspec/project-context/integration/job-registry.md`
-- `openspec/project-context/integration/runtime-config-registry.md`
-- `openspec/project-context/metrics/ai-engineering-metrics.md`
+加载按 `openspec/rules/context-health.md` 的 L0-L4 分层执行，不允许一次性全量读取：
+
+- L0 每次必读：`openspec/rules/change-gates.md`、`openspec/rules/context-health.md`。
+- L1 当前变更事实：`openspec/changes/<change-id>/` 下已有 artifacts，历史功能修改必须读 `00-change-analysis.md`。
+- L2 按需加载：`openspec/project-context/impact-analysis-guide.md` 与 `module-map.md`（Gate 1 必用），以及 `data-model.md`、`data-state-registry.md`、`business/business-invariants.md`、`integration/*-registry.md`、`system-overview.md`、`architecture.md`，命中才读。
+- L3 Path-specific：按 `openspec/rules/change-gates.md` 的「规则索引」判定命中的 rules 文件，逐份读全文，`testing.md` 每次必读；未命中项不读全文，但全部文件名都要在 `00-change-analysis.md`「已读上下文」登记（已读 / 不适用 + 理由）。
+- L4 默认不加载：归档 change、历史报告与 `metrics/`，需要时摘要化引用。
+- `openspec/project-context/change-analysis-template.md` 复制为 `changes/<change-id>/00-change-analysis.md`，不通读；`agent-handoff.md` 仅在 Agent 交接时读。
 
 项目团队应逐步把模板替换为真实上下文：
 

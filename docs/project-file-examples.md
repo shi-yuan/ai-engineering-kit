@@ -17,14 +17,27 @@ OpenSpec Root：OPEN_SPEC_ROOT
 
 AI Engineering Kit V1.2.0
 
-执行任务前必须读取：
+按 `OPEN_SPEC_ROOT/rules/context-health.md` 的 L0-L4 分层加载，禁止一次性全量读取：
+
+L0 每次必读：
 
 1. `.agent-env.md`
 2. `OPEN_SPEC_ROOT/config.yaml`
 3. `OPEN_SPEC_ROOT/agent/project-rules.md`
-4. 相关 `OPEN_SPEC_ROOT/rules/*.md`
-5. 相关 `OPEN_SPEC_ROOT/project-context/*.md`
+4. `OPEN_SPEC_ROOT/rules/change-gates.md`
+5. `OPEN_SPEC_ROOT/rules/context-health.md`
+
+L1 当前变更事实：
+
 6. 当前 OpenSpec Change
+
+L2 按需加载：
+
+7. `OPEN_SPEC_ROOT/project-context/` 下命中的登记条目
+
+L3 Path-specific 规则：
+
+8. 按 `OPEN_SPEC_ROOT/rules/change-gates.md`「规则索引」判定命中的规则逐份读全文，未命中项登记“不适用 + 理由”
 
 历史功能变更必须先执行：
 
