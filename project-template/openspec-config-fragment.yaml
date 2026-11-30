@@ -11,17 +11,18 @@ context: |
   4. OPEN_SPEC_ROOT/agent/project-rules.md。
   5. OPEN_SPEC_ROOT/rules/change-gates.md。
   6. OPEN_SPEC_ROOT/rules/*.md 中与本次变更相关的规则。
-  7. OPEN_SPEC_ROOT/project-context/system-overview.md。
-  8. OPEN_SPEC_ROOT/project-context/architecture.md。
-  9. OPEN_SPEC_ROOT/project-context/module-map.md。
-  10. OPEN_SPEC_ROOT/project-context/data-model.md。
-  11. OPEN_SPEC_ROOT/project-context/impact-analysis-guide.md。
-  12. OPEN_SPEC_ROOT/project-context/change-analysis-template.md。
-  13. OPEN_SPEC_ROOT/project-context/agent-handoff.md。
-  14. OPEN_SPEC_ROOT/project-context/business/ 下相关业务流程和业务不变量。
-  15. OPEN_SPEC_ROOT/project-context/integration/ 下相关 RPC、MQ、Job、外部系统和运行态配置注册表。
-  16. 当前 OPEN_SPEC_ROOT/changes/<change-id>/ 下已有 artifacts；历史功能修改必须读取 00-change-analysis.md。
-  17. Workspace 中相关业务代码、Mapper、配置、RPC、MQ、Job、Controller、Service、Adapter、Repository。
+  7. OPEN_SPEC_ROOT/requirements/ 下与本次变更对应的原始需求（PRD、需求整理、方案调研、人工梳理的改动点）；无对应材料时在 00-change-analysis.md 记录需求来源。只读文本类文件（*.md / *.txt / *.http），按变更主题精确选读，禁止遍历目录；原型 HTML、截图等大体积资产仅供人工溯源，不得读取。
+  8. OPEN_SPEC_ROOT/project-context/system-overview.md。
+  9. OPEN_SPEC_ROOT/project-context/architecture.md。
+  10. OPEN_SPEC_ROOT/project-context/module-map.md。
+  11. OPEN_SPEC_ROOT/project-context/data-model.md。
+  12. OPEN_SPEC_ROOT/project-context/impact-analysis-guide.md。
+  13. OPEN_SPEC_ROOT/project-context/change-analysis-template.md。
+  14. OPEN_SPEC_ROOT/project-context/agent-handoff.md。
+  15. OPEN_SPEC_ROOT/project-context/business/ 下相关业务流程和业务不变量。
+  16. OPEN_SPEC_ROOT/project-context/integration/ 下相关 RPC、MQ、Job、外部系统和运行态配置注册表。
+  17. 当前 OPEN_SPEC_ROOT/changes/<change-id>/ 下已有 artifacts；历史功能修改必须读取 00-change-analysis.md。
+  18. Workspace 中相关业务代码、Mapper、配置、RPC、MQ、Job、Controller、Service、Adapter、Repository。
 
   历史功能修改必须遵守 Gate 流程：
   Gate 0 Context Loading

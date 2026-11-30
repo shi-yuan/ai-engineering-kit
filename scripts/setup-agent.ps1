@@ -101,8 +101,17 @@ Write-Host "CustomSkills  : $relativeCustomSkillsRoot"
 $baseRules = Get-Content (Join-Path $KitRoot "AGENTS.base.md") -Raw
 $projectRulesContent = Get-Content $ProjectRules -Raw
 $newLine = [Environment]::NewLine
+$agentsTarget = Join-Path $ProjectRoot "AGENTS.md"
 
-$agentsContent = @(
+# AGENTS.md 每次重建，保留项目手工维护的标记块（取最后一个匹配，真实块总在文件末尾）
+$customBlock = ""
+if (Test-Path $agentsTarget) {
+    $existing = Get-Content $agentsTarget -Raw -Encoding UTF8
+    $found = [regex]::Matches($existing, '(?s)<!-- project-custom:begin -->.*?<!-- project-custom:end -->')
+    if ($found.Count -gt 0) { $customBlock = $found[$found.Count - 1].Value }
+}
+
+$agentsParts = @(
     $baseRules.TrimEnd(),
     "",
     "---",
@@ -111,12 +120,16 @@ $agentsContent = @(
     "",
     "> 以下内容由项目 OpenSpec 的 ``agent/project-rules.md`` 合并生成。",
     "> 请勿直接修改聚合目录中的 AGENTS.md；应修改源文件后重新执行 setup-agent。",
+    "> 需要长期保留的手工内容请包在 project-custom 的 begin/end HTML 注释标记之间（写法见 ai-engineering-kit 的 docs/project-onboarding.md），重建时原样保留在文件末尾。",
     "",
-    $projectRulesContent.TrimEnd(),
-    ""
-) -join $newLine
+    $projectRulesContent.TrimEnd()
+)
+if ($customBlock) {
+    $agentsParts += @("", "---", "", $customBlock)
+}
+$agentsContent = $agentsParts -join $newLine
 
-Set-Content -Path (Join-Path $ProjectRoot "AGENTS.md") -Value $agentsContent -Encoding UTF8
+Set-Content -Path $agentsTarget -Value $agentsContent -Encoding UTF8
 foreach ($adapter in @("CLAUDE.md", "CODEBUDDY.md", "CODEX.md")) {
     $adapterTarget = Join-Path $ProjectRoot $adapter
     $adapterSource = Join-Path $KitRoot "adapters/$adapter"

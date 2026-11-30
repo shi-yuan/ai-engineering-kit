@@ -193,7 +193,8 @@ OpenSpec config 应声明：
 18. context-sync。
 19. archive。
 
-V1.2.0 建议人工控制阶段切换，并用 Gate 判断是否允许进入下一阶段。
+V1.2.0 建议人工控制阶段切换，并用 Gate 判断是否允许进入下一阶段；每个 Gate 迁移前执行
+`scripts/check-change.ps1 -ChangeId <change-id> -NextGate <gate>`，退出码非 0 不得进入下一 Gate。
 
 执行 `setup-agent` 后，缺失时会自动种入以下通用模板，已有项目文件不会被覆盖：
 
@@ -234,6 +235,10 @@ openspec/agent/profiles/（5 个 Agent Profile）
 openspec/agent/custom-skills/manifest.yaml
 openspec/agent/skills/（Kit 公共 Skill 快照，刷新前备份到 agent/skills.backup/）
 ```
+
+`AGENTS.md` 不在此列：它每次执行都会被 `AGENTS.base.md` + `agent/project-rules.md` 重建，
+需要长期保留的手工内容必须包在 `<!-- project-custom:begin -->` 与 `<!-- project-custom:end -->`
+之间，重建时原样保留在文件末尾。`CLAUDE.md` / `CODEBUDDY.md` / `CODEX.md` 仅在缺失时创建，已存在则跳过。
 
 日常需求执行步骤、rules / project-context / project-rules 编写建议，参见：
 

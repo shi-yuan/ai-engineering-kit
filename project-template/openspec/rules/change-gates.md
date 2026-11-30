@@ -14,6 +14,21 @@
 | B 历史功能增强 | 修改既有接口、流程、表、状态、消息、任务或兼容逻辑 | 必须完整执行 Gate 0-8 及人工 Code Review |
 | C 高风险核心变更 | 涉及资金、库存、履约、授信、结算、权限、计费、合同、法务合规等高风险领域 | 在 B 基础上增加人工关键事实确认、架构 Review、业务 Review、上线风险清单 |
 
+## 机器校验（强制）
+
+每个 Gate 迁移前执行，退出码非 0 不得进入下一 Gate：
+
+```powershell
+$AI_ENGINEERING_KIT_HOME/scripts/check-change.ps1 -ChangeId <change-id> -NextGate <propose|design|apply|verification|change-review|code-review|context-sync|archive>
+```
+
+脚本覆盖：artifact 齐全、Gate 报告结论行、tasks 完成度、spec delta 合规（`design` / `apply` / `archive` 三个时点执行 `openspec validate --all --strict`）。
+
+禁止通过：
+
+- 跳过脚本、仅凭自评宣布 Gate 通过。
+- 脚本报 FAILED 时不修复，改写报告文字绕过。
+
 ## Gate 0：上下文加载
 
 通过条件：

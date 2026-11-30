@@ -130,6 +130,18 @@ context-sync
 - B 历史功能增强：必须完整执行 Gate 0-8 及人工 Code Review。
 - C 高风险核心变更：在完整 Gate 基础上增加人工关键事实确认、架构 Review、业务 Review、人工 Code Review 和上线风险清单。
 
+### Gate 机器校验（硬规定）
+
+每个 Gate 迁移前必须执行，退出码非 0 不得进入下一 Gate：
+
+```powershell
+$AI_ENGINEERING_KIT_HOME/scripts/check-change.ps1 -ChangeId <change-id> -NextGate <propose|design|apply|verification|change-review|code-review|context-sync|archive>
+```
+
+- 脚本覆盖 artifact 齐全、报告结论行、tasks 完成度和 spec delta 合规，是 Gate 的机器证据。
+- 不得跳过脚本、仅凭自评宣布 Gate 通过。
+- 脚本报 FAILED 时不得改写报告文字绕过，必须修复到 PASS，或由人工书面记录豁免（原因、风险、Owner）。
+
 ### Gate 报告结论行（硬规定）
 
 每个 Gate 报告必须在**独立一行**写出结论枚举值：只写枚举值本身，不加前缀、不加句号、不得用 `|` 并列多个选项。

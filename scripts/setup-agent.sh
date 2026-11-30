@@ -76,12 +76,27 @@ echo "ProjectRules  : $PROJECT_RULES"
 echo "SkillsRoot    : $REL_SKILLS_ROOT"
 echo "CustomSkills  : $REL_CUSTOM_SKILLS_ROOT"
 
+# AGENTS.md 每次重建，保留项目手工维护的标记块（取最后一个块，真实块总在文件末尾）
+CUSTOM_BLOCK=""
+if [ -f "$PROJECT_ROOT/AGENTS.md" ]; then
+  CUSTOM_BLOCK=$(awk '
+    /<!-- project-custom:begin -->/ { buf = ""; flag = 1 }
+    flag { buf = buf $0 "\n" }
+    /<!-- project-custom:end -->/ { flag = 0; last = buf }
+    END { printf "%s", last }
+  ' "$PROJECT_ROOT/AGENTS.md")
+fi
+
 {
   cat "$KIT_ROOT/AGENTS.base.md"
   printf '\n\n---\n\n# 项目专属规则\n\n'
   printf '> 以下内容由项目 OpenSpec 的 `agent/project-rules.md` 合并生成。\n'
-  printf '> 请勿直接修改聚合目录中的 AGENTS.md；应修改源文件后重新执行 setup-agent。\n\n'
+  printf '> 请勿直接修改聚合目录中的 AGENTS.md；应修改源文件后重新执行 setup-agent。\n'
+  printf '> 需要长期保留的手工内容请包在 project-custom 的 begin/end HTML 注释标记之间（写法见 ai-engineering-kit 的 docs/project-onboarding.md），重建时原样保留在文件末尾。\n\n'
   cat "$PROJECT_RULES"
+  if [ -n "$CUSTOM_BLOCK" ]; then
+    printf '\n---\n\n%s\n' "$CUSTOM_BLOCK"
+  fi
 } > "$PROJECT_ROOT/AGENTS.md"
 
 for adapter in CLAUDE.md CODEBUDDY.md CODEX.md; do
