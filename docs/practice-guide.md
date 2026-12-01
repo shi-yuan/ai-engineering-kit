@@ -584,6 +584,10 @@ openspec/rules/
 - 方法粒度防过度拆分：提取方法须多处调用、逻辑成段或构成可测试边界，禁 3~5 行单调用碎方法。
 - 分布式锁、缓存、幂等等基础设施优先复用团队公共库，禁止自建锁表或重复造轮子。
 - AI 生成的 Service 实现类视为草稿，提交前必须做结构复查。
+- 数据载体 bean（VO/DTO/BO/PO/DO、临时载体）的风格（Lombok / record / 手写 get/set）
+  必须先核实项目实际基线——pom 是否声明 Lombok、JDK 版本是否支持 record、
+  序列化链路（Dubbo/Feign/MQ/MyBatis/Jackson）对 record 的兼容性——再写入 rules，
+  不得假设，也不得在 kit 层面给出统一答案；不同项目（如 Java 8 老项目）结论可能相反。
 
 ### feign-rpc.md
 
