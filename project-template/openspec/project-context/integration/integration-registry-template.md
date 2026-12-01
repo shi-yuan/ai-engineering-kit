@@ -4,11 +4,13 @@
 
 本模板用于沉淀长期稳定的集成事实。接入项目时可按实际情况拆分为：
 
-- `dubbo-api-registry.md`
-- `mq-topic-registry.md`
-- `job-registry.md`
-- `external-system-registry.md`
-- `runtime-config-registry.md`
+- `rpc-registry.md`（RPC / 外部系统接口，Feign / Dubbo 项目通用）
+- `mq-registry.md`（消息契约与补偿）
+- `job-registry.md`（定时 / 补偿任务）
+- `runtime-config-registry.md`（配置中心 Key 台账）
+
+以上拆分名与 `openspec-config-fragment.yaml` 口径一致；Dubbo 项目可将 RPC 表拆为 `dubbo-registry.md`，
+外部系统较多时可拆 `external-system-registry.md`。
 
 不要把单次需求临时细节写入注册表；只有被真实代码、配置或人工确认的长期事实才进入本文件。
 

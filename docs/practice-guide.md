@@ -518,6 +518,7 @@ openspec/changes/<change-id>/
 ```text
 openspec/rules/
 ├── change-gates.md
+├── context-health.md
 ├── database.md
 ├── money.md
 ├── api-compatibility.md
@@ -532,6 +533,10 @@ openspec/rules/
 ├── testing.md
 └── security-permission.md
 ```
+
+> 注意：`check-change.ps1` 会动态枚举项目 `openspec/rules/` 下的全部文件并核对
+> `00-change-analysis.md`「已读上下文」的逐份登记（命中的标"已读"，未命中的标"不适用 + 理由"）。
+> 规则清单必须与项目实际文件一一对应，漏写任何一份都会被判 FAILED。
 
 ### database.md
 
@@ -675,22 +680,26 @@ openspec/project-context/
 ├── architecture.md
 ├── module-map.md
 ├── data-model.md
-├── integration-map.md
-├── runtime-config.md
-├── deployment.md
-├── repositories/
-│   ├── xyy-pop-core.md
-│   ├── xyy-pop-business.md
-│   ├── xyy-pop-api.md
-│   └── xyy-pop-job.md
+├── data-state-registry.md
+├── impact-analysis-guide.md
+├── agent-handoff.md
+├── change-analysis-template.md
+├── runtime-config-template.md
+├── metrics/
+│   └── ai-engineering-metrics.md
+├── integration/
+│   ├── integration-registry-template.md
+│   ├── rpc-registry.md
+│   ├── mq-registry.md
+│   ├── job-registry.md
+│   └── runtime-config-registry.md
 └── business/
-    ├── payment-flow.md
-    ├── order-flow.md
-    ├── settlement-flow.md
-    ├── withdraw-flow.md
-    ├── refund-flow.md
     └── business-invariants.md
 ```
+
+> 以上与 `project-template/openspec/project-context/` 实际布局一致。业务流程文档
+> （payment-flow 等）、仓库职责文档（repositories/*.md）、deployment 等按项目情况自行增设；
+> context 的加载方式按 `config.yaml` 的 L0-L4 分层执行，不必每次通读本目录。
 
 ### system-overview.md
 

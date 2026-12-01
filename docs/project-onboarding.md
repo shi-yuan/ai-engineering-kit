@@ -58,9 +58,15 @@ AI_ENGINEERING_KIT_HOME=<ai-engineering-kit 仓库绝对路径>
 WORKSPACE_ROOT=.
 OPEN_SPEC_ROOT=./openspec
 AGENT_SKILLS_ROOT=./openspec/agent/skills
+AGENT_CUSTOM_SKILLS_ROOT=./openspec/agent/custom-skills
 ```
 
 如果 `openspec/` 是独立 Git 仓库，也建议将它放在聚合根目录下，保持 `OPEN_SPEC_ROOT=./openspec` 不变。
+
+> `openspec/config.yaml` 由 OpenSpec CLI 初始化生成，再合并 kit 的
+> `project-template/openspec-config-fragment.yaml`（context 分层与 Gate 编排段）；
+> `AGENTS.base.md` 与模板 `rules/change-gates.md` 都以该文件为 Gate 0 口径来源，
+> 接入时不得缺失。推荐直接用 `scripts/setup-agent.ps1` / `setup-agent.sh` 生成上述入口文件。
 
 ## 三、创建 AGENTS.md
 
